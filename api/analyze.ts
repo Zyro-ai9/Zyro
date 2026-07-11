@@ -34,7 +34,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     );
 
     const data = await response.json();
+    
+    // Debug logging (development only)
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Gemini API Response:', JSON.stringify(data, null, 2));
+      console.log('API Key present:', !!process.env.GEMINI_API_KEY);
+    }
+    
+    if (!response.ok) {
+      throw new Error(`Gemini API error: ${data.error?.message || 'Unknown error'}`);
+    }
+    
     const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    
+    if (!raw) {
+      throw new Error('No response text from Gemini API');
+    }
+    
     const cleaned = raw.replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(cleaned);
 
